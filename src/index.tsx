@@ -1223,11 +1223,23 @@ const PastePage: FC<{
   contentLengthBytes: number;
   extension: string;
   rawUrl: string;
+  shortUrl?: string;
   csrf?: string;
   user?: User | null;
   showEdit?: boolean;
   error?: string;
-}> = ({ id, content, contentLengthBytes, extension, rawUrl, csrf, user, showEdit, error }) => (
+}> = ({
+  id,
+  content,
+  contentLengthBytes,
+  extension,
+  rawUrl,
+  shortUrl,
+  csrf,
+  user,
+  showEdit,
+  error,
+}) => (
   <html lang="en">
     <head>
       <meta charset="utf-8" />
@@ -1308,12 +1320,20 @@ const PastePage: FC<{
               </form>
             ) : null}
           </div>
-          <PasteContent
-            content={content}
-            contentLengthBytes={contentLengthBytes}
-            extension={extension}
-            rawUrl={rawUrl}
-          />
+          {shortUrl ? (
+            <div class="break-word h-full w-full overflow-y-auto px-6 py-4">
+              <span>
+                Your shortened url is: <a href={shortUrl}>https://katb.in{shortUrl}</a>
+              </span>
+            </div>
+          ) : (
+            <PasteContent
+              content={content}
+              contentLengthBytes={contentLengthBytes}
+              extension={extension}
+              rawUrl={rawUrl}
+            />
+          )}
         </div>
       </main>
       <Footer />
@@ -2993,6 +3013,7 @@ app.get("/v/:id", async (c) => {
       contentLengthBytes={result.paste.contentLengthBytes}
       extension={result.extension}
       rawUrl={`/${result.paste.id}/raw`}
+      shortUrl={result.paste.isUrl ? `/${result.paste.id}` : undefined}
       csrf={token && session ? await csrfToken(token) : undefined}
       user={user}
       showEdit={user?.id === result.paste.ownerId}

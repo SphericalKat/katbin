@@ -183,7 +183,11 @@ describe("Katbin shell", () => {
     expect(redirect.status).toBe(302);
     expect(redirect.headers.get("location")).toBe("https://example.com/docs");
     expect(urlPreview.status).toBe(200);
-    expect(await urlPreview.text()).toContain("https://example.com/docs");
+    const urlPreviewBody = await urlPreview.text();
+    expect(urlPreviewBody).toContain("Your shortened url is:");
+    expect(urlPreviewBody).toContain(`href="/${urlId}"`);
+    expect(urlPreviewBody).toContain(`https://katb.in/${urlId}`);
+    expect(urlPreviewBody).not.toContain("https://example.com/docs");
     expect(textPreview.status).toBe(200);
     const textPreviewBody = await textPreview.text();
     expect(textPreviewBody).toContain("plain");
